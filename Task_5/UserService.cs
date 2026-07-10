@@ -12,9 +12,9 @@ public class UserService
         _userRepository = userRepository;
     }
 
-    public void SignUp(string email, string password, string profileDescription)
+    public void SignUp(string name, string email, string password, string profileDescription)
     {
-        User user = new User(email, password, profileDescription);
+        User user = new User(name, email, password, profileDescription);
         _userRepository.Save(user);
     }
 
@@ -26,10 +26,31 @@ public class UserService
         {
             return user.Password == password;
         }
-        
-        return false;
+        else
+        {
+            return false;
+        }
     }
-    
+    public List<User> FindAllByProfileDescription(string profileDescription)
+    {
+        if (string.IsNullOrEmpty(profileDescription))
+        {
+            throw new ArgumentException("Описание профиля не может быть пустым", nameof(profileDescription));
+        }
+
+        return _userRepository.FindAllByProfileDescription(profileDescription);
+    }
+
+    public List<User> FindAllUsers()
+    {
+        return _userRepository.FindAll();
+    }
+
+    public User? FindUserById(int id)
+    {
+        return _userRepository.FindById(id);
+    }
+
     public bool UpdateProfile(string email, string newProfileDescription)
     {
         if (string.IsNullOrEmpty(email))
@@ -54,17 +75,5 @@ public class UserService
         _userRepository.Update(user);
         
         return true;
-    }
-    
-    public User? FindUserById(string id)
-    {
-        if (string.IsNullOrEmpty(id))
-            throw new ArgumentException("ID не может быть пустым", nameof(id));
-
-        return _userRepository.FindById(id);
-    }
-    public List<User> FindAllUsers()
-    {
-        return _userRepository.FindAll();
     }
 }

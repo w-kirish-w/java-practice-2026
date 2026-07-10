@@ -22,15 +22,31 @@ public class UserFileRepository : IUserRepository
         {
             using (StreamWriter writer = new StreamWriter(_fileName, true))
             {
-                string id = Guid.NewGuid().ToString();
-                user.Id = id;
-                writer.WriteLine(_userMapper.ToLine(user));
+                int newId = GetNextId();
+                user.Id = newId;
+                writer.WriteLine($"{user.Id}|{user.Name}|{user.Email}|{user.Password}|{user.ProfileDescription}");
             }
         }
         catch (IOException ex)
         {
             throw new InvalidOperationException("Ошибка при сохранении пользователя", ex);
         }
+    }
+
+    private int GetNextId()
+    {
+        if (!File.Exists(_fileName)) return 1;
+        
+        string[] lines = File.ReadAllLines(_fileName);
+        if (lines.Length == 0) return 1;
+        
+        string lastLine = lines[^1];
+        string[] parts = lastLine.Split('|');
+        if (parts.Length >= 1 && int.TryParse(parts[0], out int lastId))
+        {
+            return lastId + 1;
+        }
+        return 1;
     }
 
     public User? FindByEmail(string email)
@@ -66,7 +82,7 @@ public class UserFileRepository : IUserRepository
         }
     }
 
-    public User? FindById(string id)
+    public User? FindById(int id)
     {
         if (!File.Exists(_fileName))
         {
@@ -76,14 +92,14 @@ public class UserFileRepository : IUserRepository
         foreach (string line in lines)
         {
             string[] parts = line.Split('|'); 
-            if (parts.Length == 4 && parts[0] == id) 
+            if (parts.Length == 5 && int.TryParse(parts[0], out int userId) && userId == id) 
             { 
-                return new User(parts[0], parts[1], parts[2], parts[3]);
+                return new User(userId, parts[1], parts[2], parts[3], parts[4]);
             }
         }
         return null;
-        
     }
+    
     
     public void Update(User user)
     {
@@ -123,6 +139,64 @@ public class UserFileRepository : IUserRepository
 
     public List<User> FindAll()
     {
-        throw new NotImplementedException();
+        List<User> users = new List<User>();
+
+        try
+        {
+            if (!File.Exists(_fileName)) return users;
+
+            string[] lines = File.ReadAllLines(_fileName);
+            foreach (string line in lines)
+            {
+                string[] parts = line.Split('|');
+                if (parts.Length == 5)
+                {
+                    users.Add(new User(int.Parse(parts[0]), parts[1], parts[2], parts[3], parts[4]));
+                }
+            }
+        }
+        catch (IOException ex)
+        {
+            throw new InvalidOperationException("Ошибка при получении списка пользователей", ex);
+        }
+
+        return users;
+    }
+    
+    public List<User> FindAllByProfileDescription(string profileDescription)
+    {
+        List<User> users = new List<User>();
+
+        try
+        {
+            if (!File.Exists(_fileName)) return users;
+
+            string[] lines = File.ReadAllLines(_fileName);
+            foreach (string line in lines)
+            {
+                string[] parts = line.Split('|');
+                if (parts.Length == 5)
+                {
+                    var user = new User(
+                        int.Parse(parts[0]),
+                        parts[1],
+                        parts[2],
+                        parts[3],
+                        parts[4]
+                    );
+                    
+                    if (user.ProfileDescription == profileDescription)
+                    {
+                        users.Add(user);
+                    }
+                }
+            }
+        }
+        catch (IOException ex)
+        {
+            throw new InvalidOperationException($"Ошибка при поиске пользователей с описанием '{profileDescription}'", ex);
+        }
+
+        return users;
     }
 }
