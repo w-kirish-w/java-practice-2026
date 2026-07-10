@@ -8,4 +8,5 @@ public interface IUserRepository
     User? FindByEmail(string email);
     User? FindById(string id);
     void Update(User user);
+    List<User> FindAll();
 }

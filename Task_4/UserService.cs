@@ -63,4 +63,8 @@ public class UserService
 
         return _userRepository.FindById(id);
     }
+    public List<User> FindAllUsers()
+    {
+        return _userRepository.FindAll();
+    }
 }

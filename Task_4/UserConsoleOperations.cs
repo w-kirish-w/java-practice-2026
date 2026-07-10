@@ -32,6 +32,9 @@ public class UserConsoleOperations
             case "4":
                 UpdateUserProfile();
                 break;
+            case "5":
+                ShowAllUsers();
+                break;
             case "0":
                 Environment.Exit(0);
                 break;
@@ -47,6 +50,7 @@ public class UserConsoleOperations
         Console.WriteLine("2. Вход в систему");
         Console.WriteLine("3. Найти пользователя по id");
         Console.WriteLine("4. Обновить данные пользователя");
+        Console.WriteLine("5. Показать всех пользователей");
         Console.WriteLine("0. Выход");
     }
 
@@ -146,6 +150,32 @@ public class UserConsoleOperations
             else
             {
                 Console.WriteLine($"Пользователь с email '{email}' не найден!");
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Ошибка: {ex.Message}");
+        }
+    }
+    private void ShowAllUsers()
+    {
+        try
+        {
+            Console.WriteLine("Все пользователи:");
+            
+            List<User> users = _userService.FindAllUsers();
+            
+            if (users.Count == 0)
+            {
+                Console.WriteLine("Пользователи не найдены.");
+                return;
+            }
+            
+            foreach (User user in users)
+            {
+                Console.WriteLine($"ID: {user.Id}");
+                Console.WriteLine($"Email: {user.Email}");
+                Console.WriteLine($"Описание: {user.ProfileDescription}");
             }
         }
         catch (Exception ex)

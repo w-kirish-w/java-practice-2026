@@ -120,4 +120,9 @@ public class UserFileRepository : IUserRepository
             throw new InvalidOperationException("Ошибка при обновлении пользователя", ex);
         }
     }
+
+    public List<User> FindAll()
+    {
+        throw new NotImplementedException();
+    }
 }
